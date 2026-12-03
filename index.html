@@ -459,6 +459,19 @@ button{font:inherit; color:inherit;}
 .tarefa.minimizada{border-style:dashed; background:var(--butter);}
 .tarefa span{display:none;}
 @media (min-width:900px){ .tarefa span{display:inline;} }
+/* celular: o "iniciar" vira só o gatinho e os botões encolhem, pra caberem as janelas abertas.
+   Se ainda assim passar, a lista rola de lado e some num degradê, em vez de cortar um botão no meio. */
+@media (max-width:560px){
+  .taskbar{gap:6px; padding:6px;}
+  .iniciar{font-size:0; gap:0; padding:0 7px;}
+  .tarefa{padding:0 8px;}
+  .tray button{min-width:40px; padding:0 6px;}
+  .tarefas{
+    -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 22px), transparent);
+    mask-image:linear-gradient(90deg, #000 calc(100% - 22px), transparent);
+    padding-right:22px;
+  }
+}
 .tray{display:flex; align-items:center; gap:2px; flex-shrink:0;}
 .tray button{
   display:flex; align-items:center; gap:6px; height:40px; min-width:44px; padding:0 8px; cursor:pointer;
