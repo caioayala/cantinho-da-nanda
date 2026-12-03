@@ -715,13 +715,13 @@ body.ligado .taskbar{animation:entraBarra .5s .15s cubic-bezier(.2,.8,.3,1) both
    ============================================================ */
 const ICONES = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
 
-// fim da contagem: 25/11/2026 às 17h, horário de Brasília (-03:00)
+// fim da contagem: 03/12/2026 às 16h, horário de Brasília (-03:00)
 // null = ainda sem data: as cartinhas ficam trancadas sem prazo e o relógio mostra "em breve".
-// quando souber o dia, troque por algo assim (o -03:00 é o horário de Brasília):
-//   const FIM = new Date('2026-12-10T17:00:00-03:00');
-const FIM = null;
-// pra testar com as cartas abertas: coloque ?abrir no fim do endereço
-const FORCAR_ABERTO = new URLSearchParams(location.search).has('abrir');
+// ATENÇÃO: a mesma data está em api/cartas.js, que é quem de fato libera o texto. Mude nos dois.
+const FIM = new Date('2026-12-03T16:00:00-03:00');
+// pra testar com as cartas abertas: rode localmente e coloque ?abrir no fim do endereço
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const FORCAR_ABERTO = LOCAL && new URLSearchParams(location.search).has('abrir');
 
 // programas do desktop: id da janela, nome do arquivo e ícone
 const APPS = [
@@ -747,12 +747,13 @@ const DISCOS = [
     capa:'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/45/ac/db/45acdb3d-1a85-52e3-43d5-195f8f58067d/mzm.qyfviqnb.jpg/600x600bb.jpg' },
 ];
 
-// CAIO: troque os textos pelas suas cartas. \n quebra a linha.
+// só os títulos ficam aqui. O texto de cada carta está na variável de ambiente CARTAS da Vercel
+// (um array JSON de strings, na mesma ordem) e é entregue por api/cartas.js depois do FIM.
 const CARTAS = [
-  { titulo:'abra quando a banca acabar',         texto:'(escreve aqui, Caio)' },
-  { titulo:'abra quando cair a ficha',           texto:'(escreve aqui, Caio)' },
-  { titulo:'abra quando quiser comemorar',       texto:'(escreve aqui, Caio)' },
-  { titulo:'abra quando bater saudade da facul', texto:'(escreve aqui, Caio)' },
+  { titulo:'abra quando a banca acabar' },
+  { titulo:'abra quando cair a ficha' },
+  { titulo:'abra quando quiser comemorar' },
+  { titulo:'abra quando bater saudade da facul' },
 ];
 
 const FRASES = [
@@ -1357,27 +1358,55 @@ $('tray').addEventListener('click', () => abrir('relogio', { origem:$('tray') })
 /* ============================================================
    CORREIO
    ============================================================ */
+function textoFalta(){
+  const ms = falta();
+  if (ms === Infinity) return 'ainda não tem data pra abrir.';
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d > 0 ? `faltam ${d} dias e ${h} horas.` : `faltam ${h}h${dd(m)}.`;
+}
+
+// o texto das cartas não fica neste arquivo: vem de /api/cartas, que só responde depois do FIM.
+// null = o servidor ainda não liberou.
+let pedidoCartas = null;
+function textoDaCarta(i){
+  if (!pedidoCartas){
+    pedidoCartas = fetch('/api/cartas', { cache:'no-store' })
+      .then((r) => r.ok ? r.json() : null)
+      .then((j) => j && j.cartas)
+      .catch(() => null);
+  }
+  return pedidoCartas.then((cartas) => {
+    if (!cartas){ pedidoCartas = null; return LOCAL ? '(no site publicado, o texto da carta aparece aqui)' : null; }
+    return cartas[i] || '';
+  });
+}
+
 function desenhaCartas(aberto){
   const ul = $('cartas');
   ul.innerHTML = '';
-  CARTAS.forEach((c) => {
+  CARTAS.forEach((c, i) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.className = 'carta-btn ' + (aberto ? 'aberta' : 'trancada');
     b.dataset.semClique = '';
     b.innerHTML = `<span class="env"><img src="${ICONES}Love%20letter/3D/love_letter_3d.png" alt=""><img class="cadeado" src="${ICONES}Locked/3D/locked_3d.png" alt=""></span>`;
     b.append(c.titulo);
-    b.addEventListener('click', () => {
+    b.addEventListener('click', async () => {
       if (falta() > 0){
-        const s = Math.floor(falta() / 1000);
-        $('avisoFalta').textContent = falta() === Infinity
-          ? 'ainda não tem data pra abrir.'
-          : `faltam ${Math.floor(s/86400)} dias e ${Math.floor(s%86400/3600)} horas.`;
+        $('avisoFalta').textContent = textoFalta();
+        mostraOuAbre('trancada', b, 'erro');
+        return;
+      }
+      const texto = await textoDaCarta(i);
+      if (texto === null){
+        // o relógio do aparelho zerou antes do relógio do servidor
+        $('avisoFalta').textContent = 'quase... tenta de novo em um minutinho.';
         mostraOuAbre('trancada', b, 'erro');
         return;
       }
       $('cartaTitulo').textContent = c.titulo;
-      $('cartaTexto').textContent = c.texto;
+      $('cartaTexto').textContent = texto;
       mostraOuAbre('carta', b, 'ding');
     });
     li.append(b);
