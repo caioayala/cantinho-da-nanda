@@ -498,6 +498,115 @@ body.ligado .taskbar{animation:entraBarra .5s .15s cubic-bezier(.2,.8,.3,1) both
 @keyframes entraIcone{from{opacity:0; transform:translateY(14px) scale(.6);}}
 @keyframes entraBarra{from{transform:translateY(100%);}}
 
+/* ============================================================
+   CARTA: as linhas aparecem como se estivessem sendo escritas
+   ============================================================ */
+.carta-texto .linha{display:block; min-height:1.3em;}
+.carta-texto .linha.titulo{font-weight:700; color:var(--line);}
+.carta-texto.escrevendo .linha{
+  animation:escreve 1s cubic-bezier(.3,.7,.3,1) both;
+  animation-delay:calc(250ms + var(--i) * 330ms);
+}
+@keyframes escreve{
+  from{opacity:0; filter:blur(6px); transform:translateY(6px); clip-path:inset(0 100% 0 0);}
+  55%{opacity:1; filter:blur(0);}
+  to{opacity:1; filter:none; transform:none; clip-path:inset(-20% -10% -20% 0);}
+}
+.lembre-box{display:grid; justify-items:center; padding:4px 0 6px;}
+.lembre[hidden]{display:none;}
+.lembre{
+  position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:10px;
+  background:linear-gradient(135deg, var(--bar-pink), #fde2ee 55%, var(--bar-yellow));
+  animation:lembreChega .8s cubic-bezier(.2,.9,.3,1.3) both, lembreBoia 3.2s 1s ease-in-out infinite;
+}
+.lembre img{width:26px; height:26px; animation:batida 1.6s 1s ease-in-out infinite;}
+/* brilho que passa pelo botão de tempos em tempos */
+.lembre::after{
+  content:""; position:absolute; inset:-2px; pointer-events:none;
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%);
+  transform:translateX(-120%); animation:reluz 3.6s 1.2s ease-in-out infinite;
+}
+@keyframes lembreChega{from{opacity:0; transform:translateY(14px) scale(.7);}}
+@keyframes lembreBoia{50%{translate:0 -3px;}}
+@keyframes batida{0%,40%,100%{transform:scale(1);} 15%{transform:scale(1.22);} 28%{transform:scale(1.05);}}
+@keyframes reluz{0%{transform:translateX(-120%);} 45%,100%{transform:translateX(120%);}}
+
+/* ============================================================
+   LEMBRANÇA: a foto de cada carta
+   ============================================================ */
+.lembranca{position:fixed; inset:0; z-index:5000; outline:none;}
+.lembranca[hidden]{display:none;}
+.lembranca-fundo{
+  position:absolute; inset:0;
+  background:radial-gradient(circle at 50% 45%, rgba(110,52,82,.55), rgba(38,14,30,.88));
+  backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+}
+.efeito-3 .lembranca-fundo{background:radial-gradient(circle at 50% 45%, rgba(40,26,46,.78), rgba(8,4,12,.96));}
+.efeito-4 .lembranca-fundo{background:radial-gradient(circle at 50% 50%, rgba(120,70,40,.5), rgba(34,14,26,.9));}
+.palco{position:absolute; inset:0; display:grid; place-items:center; overflow:hidden;}
+.palco > *{grid-area:1 / 1;}
+.lembranca-x{
+  position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; z-index:3;
+  width:46px; height:46px; border-radius:50%; cursor:pointer;
+  font-family:var(--pixel); font-size:18px; color:var(--line);
+  background:var(--paper); border:3px solid var(--line); box-shadow:3px 3px 0 var(--line);
+}
+
+.polaroid{
+  position:relative; margin:0; padding:12px 12px 0; border-radius:4px;
+  background:#fffdf8;
+  box-shadow:0 24px 60px rgba(20,6,14,.5), 0 2px 6px rgba(20,6,14,.2);
+}
+.polaroid .foto{position:relative; overflow:hidden; border-radius:2px; background:#1d1a1c;}
+.polaroid .foto > img{display:block; width:100%; height:100%; object-fit:cover;}
+.polaroid figcaption{
+  font-family:var(--hand); font-weight:700; font-size:clamp(24px, 4.5vw, 32px); line-height:1.1;
+  text-align:center; color:var(--ink); padding:10px 10px 14px;
+}
+/* moldura que só aparece no fim (efeitos 3 e 4) */
+.polaroid.sem-moldura{background:transparent; box-shadow:none; transition:background .9s ease, box-shadow 1.2s ease;}
+.polaroid.sem-moldura figcaption{opacity:0; transform:translateY(8px); transition:opacity 1s .3s ease, transform 1s .3s ease;}
+.polaroid.sem-moldura.emoldura{background:#fffdf8; box-shadow:0 24px 60px rgba(20,6,14,.5), 0 2px 6px rgba(20,6,14,.2);}
+.polaroid.sem-moldura.emoldura figcaption{opacity:1; transform:none;}
+
+.confete{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:2;}
+.confete i{position:absolute; left:0; top:0; display:block; will-change:transform, opacity;}
+
+/* 1: pendurada num fio, balançando feito rede */
+.queda{will-change:transform;}
+.balanco{position:relative; transform-origin:50% -26px; will-change:transform;}
+.balanco .fio{position:absolute; left:50%; bottom:calc(100% + 14px); width:2px; height:110vh; margin-left:-1px; background:rgba(255,250,246,.7);}
+.balanco .tachinha{position:absolute; left:50%; top:-34px; width:40px; height:40px; margin-left:-20px; z-index:2; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));}
+
+/* 2: sai da câmera instantânea e revela devagar */
+.camera{display:grid; justify-items:center;}
+.fenda{
+  width:calc(100% + 60px); height:22px; border-radius:12px; z-index:2; position:relative;
+  background:linear-gradient(#5a3047, #2c1222); box-shadow:inset 0 -6px 8px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.35);
+}
+.saida{overflow:hidden; margin-top:-11px; padding:0 34px 60px; margin-bottom:-60px;}
+.vela{position:absolute; inset:0; background:linear-gradient(160deg, #3a4048, #2a2d33); pointer-events:none;}
+.brilho{position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform:translateX(-130%);}
+
+/* 3: o tempo desacelera */
+.relogio-anel{position:relative; display:grid; place-items:center; pointer-events:none; z-index:1;}
+.relogio-anel svg{width:100%; height:100%; overflow:visible;}
+.relogio-anel circle{fill:none; stroke:rgba(255,240,220,.85); stroke-width:1.2; stroke-linecap:round;}
+.relogio-anel .marca{stroke:rgba(255,240,220,.6); stroke-width:1.2;}
+.relogio-anel .ponteiro{position:absolute; left:50%; bottom:50%; width:2px; height:40%; margin-left:-1px; background:#ffe9c7; border-radius:2px; transform-origin:50% 100%;}
+.poeira{position:absolute; border-radius:50%; background:#fff3dc; box-shadow:0 0 8px 2px rgba(255,230,190,.55); pointer-events:none;}
+
+/* 4: duas metades que se encontram */
+.uniao{position:relative;}
+.metade{position:absolute; left:0; width:100%; height:50%; background-repeat:no-repeat; will-change:transform; box-shadow:0 18px 40px rgba(0,0,0,.35);}
+.metade.de-cima{top:0;}
+.metade.de-baixo{top:50%;}
+.emoldura .metade{box-shadow:none; transition:box-shadow .6s;}
+.fio-de-ouro{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;}
+.fio-de-ouro path{fill:none; stroke:#ffd98a; stroke-width:2.5; stroke-linecap:round; filter:drop-shadow(0 0 6px rgba(255,210,120,.9));}
+.clarao{width:300px; height:300px; border-radius:50%; pointer-events:none; background:radial-gradient(circle, rgba(255,248,225,.95), rgba(255,210,140,.4) 40%, transparent 70%); z-index:3; opacity:0;}
+.coracao{position:absolute; width:34px; height:34px; pointer-events:none; z-index:3;}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-delay:0s !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
 }
@@ -655,8 +764,18 @@ body.ligado .taskbar{animation:entraBarra .5s .15s cubic-bezier(.2,.8,.3,1) both
 
 <section class="win app mini bar-pink" id="app-carta" data-app="carta" style="--w:480px" hidden tabindex="-1" aria-label="carta">
   <div class="win-bar"><span class="titulo" id="cartaTitulo">carta.txt</span><button class="fechar" aria-label="fechar">x</button></div>
-  <div class="win-body"><p class="carta-texto" id="cartaTexto"></p></div>
+  <div class="win-body">
+    <div class="carta-texto" id="cartaTexto"></div>
+    <div class="lembre-box"><button class="btn lembre" id="lembre" hidden data-sem-clique><img src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Sparkling%20heart/3D/sparkling_heart_3d.png" alt="">lembre que vale a pena</button></div>
+  </div>
 </section>
+
+<!-- foto de cada carta: abre por cima de tudo, com uma animação diferente pra cada uma -->
+<div class="lembranca" id="lembranca" hidden role="dialog" aria-modal="true" aria-label="lembrança" tabindex="-1">
+  <div class="lembranca-fundo" id="lembrancaFundo"></div>
+  <div class="palco" id="palco"></div>
+  <button class="lembranca-x" id="lembrancaX" aria-label="fechar a foto">x</button>
+</div>
 
 <section class="win app mini bar-yellow" id="app-trancada" data-app="trancada" style="--w:380px" hidden tabindex="-1" aria-label="carta trancada">
   <div class="win-bar"><span class="titulo">acesso negado</span><button class="fechar" aria-label="fechar">x</button></div>
@@ -841,6 +960,20 @@ const Som = {
   erro(){ this.nota(392, 0, .2, 'square', .05); this.nota(294, .16, .35, 'square', .05); },
   vira(){ this.ruido(.18, .05, 1800); },
   disco(){ this.nota(70, 0, .25, 'sine', .25); this.ruido(1.1, .06, 3000); },
+  // sons das cartas e das lembranças
+  caneta(){ this.ruido(.14, .016, 5200); },
+  festa(){
+    this.ruido(.22, .09, 700);
+    [523.3, 659.3, 784, 1046.5, 1318.5, 1568].forEach((f, i) => this.nota(f, .05 + i * .07, .4, 'triangle', .07));
+  },
+  motor(dur = 2){ for (let t = 0; t < dur; t += .085) this.nota(88 + Math.random() * 24, t, .075, 'sawtooth', .018); },
+  tique(quando = 0, vol = .05){ this.nota(2400, quando, .025, 'square', vol * .5); this.nota(1200, quando, .06, 'sine', vol); },
+  encontro(){
+    this.nota(440, 0, .9, 'sine', .07);
+    this.nota(554.4, .35, .9, 'sine', .07);
+    [523.3, 659.3, 784, 1046.5].forEach((f) => this.nota(f, 1.3, 2.2, 'sine', .05));
+    this.nota(1568, 1.35, 1.6, 'triangle', .03);
+  },
   // som de ligar: um acorde subindo, bem anos 2000
   ligar(){
     [311.1, 466.2, 622.3, 784, 932.3, 1244.5].forEach((f, i) => {
@@ -861,6 +994,7 @@ $('som').addEventListener('click', () => {
   try { localStorage.setItem('cantinho-som', Som.ligado ? 'on' : 'off'); } catch (e) {}
   desenhaSom();
   Som.clique();
+  Piano.ajusta(.5);
 });
 desenhaSom();
 
@@ -1367,20 +1501,456 @@ function textoFalta(){
 }
 
 // o texto das cartas não fica neste arquivo: vem de /api/cartas, que só responde depois do FIM.
+// a resposta também traz a chave que decifra as fotos (img/lembranca-N.bin).
 // null = o servidor ainda não liberou.
 let pedidoCartas = null;
-function textoDaCarta(i){
+function dadosCartas(){
   if (!pedidoCartas){
     pedidoCartas = fetch('/api/cartas', { cache:'no-store' })
       .then((r) => r.ok ? r.json() : null)
-      .then((j) => j && j.cartas)
-      .catch(() => null);
+      .catch(() => null)
+      .then((j) => { if (!j) pedidoCartas = null; return j; });
   }
-  return pedidoCartas.then((cartas) => {
-    if (!cartas){ pedidoCartas = null; return LOCAL ? '(no site publicado, o texto da carta aparece aqui)' : null; }
-    return cartas[i] || '';
+  return pedidoCartas;
+}
+async function textoDaCarta(i){
+  const d = await dadosCartas();
+  if (!d) return LOCAL ? 'título\n\n(no site publicado, o texto da carta aparece aqui)' : null;
+  return (d.cartas && d.cartas[i]) || '';
+}
+
+/* ============================================================
+   PIANO DE FUNDO
+   Começa na primeira carta aberta e repete até ela ter lido as quatro.
+   Toca pela Web Audio API (AudioBufferSourceNode com loop) porque o <audio loop>
+   deixa um silêncio curtinho a cada volta; assim a emenda fica invisível.
+   ============================================================ */
+const Piano = {
+  buf:null, src:null, gain:null, carregando:null, tocando:false, terminou:false,
+  motivos:new Set(),   // o que está abafando o piano agora (vitrola, vídeo dos gatos)
+  VOLUME:.3,
+  carrega(){
+    if (!this.carregando){
+      this.carregando = fetch('audio/piano.mp3')
+        .then((r) => r.arrayBuffer())
+        .then((a) => new Promise((ok, erro) => Som.ctx.decodeAudioData(a, ok, erro)))
+        .then((b) => (this.buf = b))
+        .catch(() => { this.carregando = null; return null; });
+    }
+    return this.carregando;
+  },
+  async comeca(){
+    if (this.tocando || this.terminou) return;
+    Som.iniciar();
+    if (!Som.ctx) return;
+    this.tocando = true;
+    await this.carrega();
+    if (!this.buf || !this.tocando) return;
+    this.gain = Som.ctx.createGain();
+    this.gain.gain.value = .0001;
+    this.gain.connect(Som.ctx.destination);
+    this.src = Som.ctx.createBufferSource();
+    this.src.buffer = this.buf;
+    this.src.loop = true;
+    this.src.loopEnd = Math.min(this.buf.duration, 25.8);   // corta o enchimento que o codificador põe no fim
+    this.src.connect(this.gain);
+    this.src.start();
+    this.ajusta(3);
+  },
+  alvo(){ return (!Som.ligado || this.motivos.size) ? .0001 : this.VOLUME; },
+  // vai até o volume certo em "seg" segundos (rampa exponencial soa natural pro ouvido)
+  ajusta(seg = 1){
+    if (!this.gain) return;
+    const t = Som.ctx.currentTime, g = this.gain.gain;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(g.value, .0001), t);
+    g.exponentialRampToValueAtTime(this.alvo(), t + seg);
+  },
+  abafa(motivo, sim){
+    sim ? this.motivos.add(motivo) : this.motivos.delete(motivo);
+    this.ajusta(sim ? .6 : 2);
+  },
+  termina(){
+    if (!this.tocando) return;
+    this.tocando = false;
+    this.terminou = true;
+    if (!this.gain) return;
+    const t = Som.ctx.currentTime, g = this.gain.gain, src = this.src;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(g.value, .0001), t);
+    g.exponentialRampToValueAtTime(.0001, t + 6);
+    setTimeout(() => { try { src.stop(); } catch (e) {} }, 6300);
+  },
+};
+const lidas = new Set();
+
+/* ============================================================
+   A CARTA SENDO ESCRITA
+   ============================================================ */
+let timersCarta = [];
+function escreveCarta(texto, i){
+  timersCarta.forEach(clearTimeout);
+  timersCarta = [];
+  const el = $('cartaTexto');
+  el.classList.remove('escrevendo');
+  el.textContent = '';
+  const linhas = texto.split('\n');
+  linhas.forEach((l, k) => {
+    const s = document.createElement('span');
+    s.className = 'linha' + (k === 0 ? ' titulo' : '');
+    s.textContent = l || ' ';
+    s.style.setProperty('--i', k);
+    el.append(s);
+    if (l && !reduz) timersCarta.push(setTimeout(() => Som.caneta(), 250 + k * 330));
+  });
+  void el.offsetWidth;            // reinicia a animação se a janela já estava aberta
+  el.classList.add('escrevendo');
+  $('cartaTexto').parentElement.scrollTop = 0;
+
+  const b = $('lembre');
+  b.hidden = true;
+  b.dataset.carta = i;
+  b.dataset.legenda = linhas[0] || '';
+  timersCarta.push(setTimeout(() => { b.hidden = false; }, reduz ? 0 : 250 + linhas.length * 330 + 700));
+  fotoDaCarta(i).catch(() => {});  // já vai decifrando a foto enquanto ela lê
+}
+
+/* ============================================================
+   FOTOS: decifradas no navegador com a chave que veio da API
+   ============================================================ */
+const fotos = {};
+let chaveFotos = null;
+function base64ParaBytes(b64){ return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); }
+function fotoDaCarta(i){
+  if (!fotos[i]){
+    fotos[i] = (async () => {
+      const d = await dadosCartas();
+      if (!d || !d.chave) throw new Error('sem chave');
+      if (!chaveFotos) chaveFotos = crypto.subtle.importKey('raw', base64ParaBytes(d.chave), 'AES-GCM', false, ['decrypt']);
+      const r = await fetch(`img/lembranca-${i + 1}.bin`);
+      if (!r.ok) throw new Error('sem foto');
+      const buf = new Uint8Array(await r.arrayBuffer());
+      // formato do arquivo: 12 bytes de IV + dados cifrados (com a tag de autenticação no fim)
+      const plano = await crypto.subtle.decrypt({ name:'AES-GCM', iv:buf.slice(0, 12) }, await chaveFotos, buf.slice(12));
+      const url = URL.createObjectURL(new Blob([plano], { type:'image/jpeg' }));
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return { url, w:img.naturalWidth, h:img.naturalHeight };
+    })();
+    fotos[i].catch(() => { delete fotos[i]; });
+  }
+  return fotos[i];
+}
+
+$('lembre').addEventListener('click', async () => {
+  const b = $('lembre');
+  if (b.disabled) return;
+  const i = Number(b.dataset.carta);
+  b.disabled = true;
+  let f;
+  try { f = await fotoDaCarta(i); }
+  catch (e){
+    b.disabled = false;
+    Som.erro();
+    $('avisoFalta').textContent = 'a foto não quis abrir agora. tenta de novo?';
+    mostraOuAbre('trancada', b, 'erro');
+    return;
+  }
+  b.disabled = false;
+  abreLembranca(i, f, b.dataset.legenda);
+});
+
+/* ============================================================
+   LEMBRANÇA: uma animação pra cada carta
+   1 Brevidade da comemoração: cai pendurada num fio, balança feito rede e estouram confetes
+   2 Ser Humano: sai de uma câmera instantânea e a foto se revela devagar
+   3 Notar: um relógio desacelera até parar e a foto se abre como um olho
+   4 Vínculos: um fio de ouro atravessa a tela e as duas metades se encontram
+   ============================================================ */
+let timersLembranca = [];
+const depois = (ms, fn) => timersLembranca.push(setTimeout(fn, ms));
+const cria = (tag, classe, pai) => { const e = document.createElement(tag); if (classe) e.className = classe; if (pai) pai.append(e); return e; };
+const sorteia = (a, b) => a + Math.random() * (b - a);
+const CORES_CONFETE = ['#f59ab8', '#9be07a', '#f7d774', '#bcdcfb', '#b4ede2', '#b84a74', '#fff6e0'];
+
+// tamanho da foto pra caber na tela com a moldura e a legenda
+function tamanho(f){
+  const maxW = Math.min(innerWidth * .82, 560);
+  const maxH = innerHeight - 190;
+  const s = Math.min(maxW / f.w, maxH / f.h);
+  return { fw:Math.round(f.w * s), fh:Math.round(f.h * s) };
+}
+
+function polaroid(f, legenda, { comImagem = true } = {}){
+  const { fw, fh } = tamanho(f);
+  const fig = cria('figure', 'polaroid');
+  const foto = cria('div', 'foto', fig);
+  foto.style.width = fw + 'px';
+  foto.style.height = fh + 'px';
+  if (comImagem){ const img = cria('img', '', foto); img.src = f.url; img.alt = ''; }
+  cria('figcaption', '', fig).textContent = legenda;
+  return { fig, foto, fw, fh };
+}
+
+// confete com gravidade de verdade: cada pedaço é um arco calculado em quadros-chave
+function confete(camada, x, y, angulo, n){
+  for (let k = 0; k < n; k++){
+    const p = cria('i', '', camada);
+    const w = sorteia(6, 11), redondo = Math.random() < .3;
+    p.style.width = w + 'px';
+    p.style.height = (redondo ? w : w * sorteia(1.4, 2.2)) + 'px';
+    p.style.borderRadius = redondo ? '50%' : '2px';
+    p.style.background = CORES_CONFETE[k % CORES_CONFETE.length];
+    const ang = (angulo + sorteia(-26, 26)) * Math.PI / 180;
+    const v = sorteia(innerHeight * .9, innerHeight * 1.6);
+    const vx = Math.cos(ang) * v, vy = Math.sin(ang) * v, g = innerHeight * 1.5;
+    const dur = sorteia(2.4, 3.6), giro = sorteia(-900, 900), vira = sorteia(360, 1440);
+    const quadros = [];
+    for (let q = 0; q <= 14; q++){
+      const t = dur * q / 14;
+      const arrasto = 1 - Math.min(.55, t * .22);          // o ar freia os pedaços
+      const px = x + vx * t * arrasto + Math.sin(t * 5 + k) * 18;
+      const py = y + vy * t * arrasto + .5 * g * t * t * .55;
+      quadros.push({ transform:`translate(${px}px, ${py}px) rotate(${giro * q / 14}deg) rotateX(${vira * q / 14}deg)`, opacity: q > 10 ? (14 - q) / 4 : 1 });
+    }
+    p.animate(quadros, { duration:dur * 1000, easing:'linear', fill:'forwards', delay:sorteia(0, 120) });
+  }
+}
+
+function efeito1(palco, f, legenda){
+  const queda = cria('div', 'queda', palco);
+  const bal = cria('div', 'balanco', queda);
+  cria('span', 'fio', bal);
+  const t = cria('img', 'tachinha', bal);
+  t.src = ICONES + 'Round%20pushpin/3D/round_pushpin_3d.png';
+  t.alt = '';
+  bal.append(polaroid(f, legenda).fig);
+  const camada = cria('div', 'confete', palco);
+
+  queda.animate([{ transform:'translateY(-120vh)' }, { transform:'translateY(0)' }],
+    { duration:1000, easing:'cubic-bezier(.3,1.25,.5,1)', fill:'both' });
+  // balanço amortecido, como uma rede que alguém empurrou
+  const angulos = [-26, 18, -12, 7.5, -4.5, 2.4, -1.2, 0];
+  bal.animate(angulos.map((a) => ({ transform:`rotate(${a}deg)`, easing:'ease-in-out' })),
+    { duration:3600, fill:'both' }).onfinish = () => {
+    bal.animate([0, -1.8, 0, 1.8, 0].map((a) => ({ transform:`rotate(${a}deg)`, easing:'ease-in-out' })),
+      { duration:6000, iterations:Infinity });
+  };
+  // dois lança-confetes, um em cada canto de baixo
+  depois(820, () => {
+    Som.festa();
+    confete(camada, -10, innerHeight + 10, -62, 70);
+    confete(camada, innerWidth + 10, innerHeight + 10, -118, 70);
+  });
+  depois(1500, () => confete(camada, innerWidth / 2, -20, 90, 40));
+}
+
+function efeito2(palco, f, legenda){
+  const cam = cria('div', 'camera', palco);
+  const fenda = cria('div', 'fenda', cam);
+  const saida = cria('div', 'saida', cam);
+  const { fig, foto } = polaroid(f, legenda);
+  saida.append(fig);
+  const img = foto.querySelector('img');
+  const vela = cria('div', 'vela', foto);
+  const brilho = cria('div', 'brilho', foto);
+  fig.style.transform = 'translateY(-104%)';
+
+  fenda.animate([{ transform:'scaleX(.2)', opacity:0 }, { transform:'scaleX(1)', opacity:1 }],
+    { duration:500, easing:'cubic-bezier(.2,.9,.3,1.25)', fill:'both' });
+  // a foto sai da câmera aos trancos, como uma instantânea de verdade
+  const passos = [[-104, 0], [-86, .16], [-84, .24], [-58, .44], [-56, .52], [-28, .72], [-26, .8], [0, 1]];
+  depois(500, () => Som.motor(2.3));
+  fig.animate(passos.map(([y, o]) => ({ transform:`translateY(${y}%)`, offset:o, easing:'cubic-bezier(.3,0,.3,1)' })),
+    { duration:2400, delay:500, fill:'forwards' }).onfinish = () => {
+    fenda.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(-30px) scaleX(.8)' }],
+      { duration:700, easing:'ease-in', fill:'forwards' });
+    fig.animate([{ transform:'translateY(0)' }, { transform:'translateY(14px) rotate(-2.5deg)' }],
+      { duration:1100, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'forwards' });
+  };
+  // a imagem nasce cinza e lavada e vai ganhando cor, como a química da instantânea
+  img.animate([
+    { filter:'sepia(.9) saturate(.1) contrast(.5) brightness(1.4) blur(6px)' },
+    { filter:'sepia(.55) saturate(.5) contrast(.8) brightness(1.15) blur(2px)', offset:.5 },
+    { filter:'sepia(0) saturate(1) contrast(1) brightness(1) blur(0px)' },
+  ], { duration:7000, delay:1200, easing:'ease-out', fill:'both' });
+  vela.animate([{ opacity:1 }, { opacity:.85, offset:.2 }, { opacity:0 }],
+    { duration:5200, delay:1000, easing:'ease-in-out', fill:'both' });
+  depois(7600, () => {
+    brilho.animate([{ transform:'translateX(-130%)' }, { transform:'translateX(130%)' }],
+      { duration:1400, easing:'ease-in-out', fill:'forwards' });
+    Som.ding();
   });
 }
+
+function efeito3(palco, f, legenda){
+  const { fig, foto, fw, fh } = polaroid(f, legenda);
+  fig.classList.add('sem-moldura');
+  const img = foto.querySelector('img');
+  const d = Math.min(fw, fh) * .78;
+
+  // o relógio: anel que se desenha e um ponteiro que gira cada vez mais devagar
+  const anel = cria('div', 'relogio-anel', palco);
+  anel.style.width = anel.style.height = d + 'px';
+  let marcas = '';
+  for (let k = 0; k < 12; k++){
+    const a = k * Math.PI / 6;
+    marcas += `<line class="marca" x1="${50 + Math.cos(a) * 41}" y1="${50 + Math.sin(a) * 41}" x2="${50 + Math.cos(a) * 45}" y2="${50 + Math.sin(a) * 45}"/>`;
+  }
+  anel.innerHTML = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>${marcas}</svg><span class="ponteiro"></span>`;
+  palco.append(fig);
+  const circulo = anel.querySelector('circle');
+  circulo.animate([{ strokeDashoffset:100 }, { strokeDashoffset:0 }], { duration:1500, easing:'cubic-bezier(.6,0,.3,1)', fill:'forwards' });
+  anel.querySelectorAll('.marca').forEach((m, k) => m.animate([{ opacity:0 }, { opacity:1 }], { duration:300, delay:200 + k * 90, fill:'both' }));
+  anel.querySelector('.ponteiro').animate([{ transform:'rotate(0deg)' }, { transform:'rotate(1080deg)' }],
+    { duration:4200, easing:'cubic-bezier(.05,.7,.1,1)', fill:'forwards' });
+  // tique-taque que vai ficando espaçado, até quase parar
+  [0, .28, .58, .92, 1.32, 1.82, 2.45, 3.25, 4.3].forEach((q, k) => Som.tique(q, .055 - k * .004));
+
+  // a foto se abre como uma íris a partir do centro, e o anel se desfaz
+  foto.style.clipPath = 'circle(0% at 50% 50%)';
+  depois(1900, () => {
+    anel.animate([{ opacity:1, transform:'scale(1)' }, { opacity:0, transform:'scale(2.4)' }],
+      { duration:2600, easing:'cubic-bezier(.3,0,.2,1)', fill:'forwards' });
+    foto.animate([{ clipPath:'circle(0% at 50% 50%)' }, { clipPath:'circle(75% at 50% 50%)' }],
+      { duration:3800, easing:'cubic-bezier(.16,1,.3,1)', fill:'forwards' });
+    img.animate([{ transform:'scale(1.25)' }, { transform:'scale(1)' }],
+      { duration:16000, easing:'cubic-bezier(.2,.6,.3,1)', fill:'forwards' });
+    // poeira de luz flutuando bem devagar
+    for (let k = 0; k < 34; k++){
+      const p = cria('span', 'poeira', palco);
+      const s = sorteia(2, 5);
+      p.style.width = p.style.height = s + 'px';
+      p.style.left = sorteia(5, 95) + '%';
+      p.style.top = sorteia(10, 95) + '%';
+      p.animate([
+        { transform:'translate(0, 0)', opacity:0 },
+        { opacity:sorteia(.4, .9), offset:.3 },
+        { transform:`translate(${sorteia(-40, 40)}px, ${sorteia(-140, -60)}px)`, opacity:0 },
+      ], { duration:sorteia(9000, 17000), delay:sorteia(0, 6000), iterations:Infinity, easing:'ease-in-out' });
+    }
+  });
+  depois(5600, () => { fig.classList.add('emoldura'); Som.nota(659.3, 0, 2.4, 'sine', .05); Som.nota(987.8, .25, 2.2, 'sine', .035); });
+}
+
+function efeito4(palco, f, legenda){
+  const { fig, foto, fw, fh } = polaroid(f, legenda, { comImagem:false });
+  fig.classList.add('sem-moldura');
+  foto.classList.add('uniao');
+  foto.style.overflow = 'visible';
+  foto.style.background = 'none';
+  const cima = cria('div', 'metade de-cima', foto);
+  const baixo = cria('div', 'metade de-baixo', foto);
+  [cima, baixo].forEach((m, k) => {
+    m.style.backgroundImage = `url(${f.url})`;
+    m.style.backgroundSize = `${fw}px ${fh}px`;
+    m.style.backgroundPosition = k ? `0 ${-fh / 2}px` : '0 0';
+  });
+
+  // o fio de ouro que atravessa a tela e passa pelo centro
+  const W = innerWidth, H = innerHeight, cy = H / 2;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'fio-de-ouro');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<path d="M -30 ${cy + 90} C ${W * .28} ${cy - 120}, ${W * .45} ${cy + 60}, ${W / 2} ${cy} S ${W * .76} ${cy - 110}, ${W + 30} ${cy - 70}"/>`;
+  palco.append(svg);
+  palco.append(fig);
+  const path = svg.querySelector('path');
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+  path.animate([{ strokeDashoffset:len }, { strokeDashoffset:0 }], { duration:1500, easing:'cubic-bezier(.6,0,.25,1)', fill:'both' });
+
+  // cada metade vem de um lado da tela e as duas se encontram no meio
+  const longe = innerWidth * .8;
+  cima.animate([
+    { transform:`translate(${-longe}px, -60px) rotate(-14deg)`, opacity:0 },
+    { opacity:1, offset:.2 },
+    { transform:'translate(0, 0) rotate(0deg)', opacity:1 },
+  ], { duration:1900, delay:900, easing:'cubic-bezier(.22,1,.36,1)', fill:'both' });
+  baixo.animate([
+    { transform:`translate(${longe}px, 60px) rotate(12deg)`, opacity:0 },
+    { opacity:1, offset:.2 },
+    { transform:'translate(0, 0) rotate(0deg)', opacity:1 },
+  ], { duration:1900, delay:1050, easing:'cubic-bezier(.22,1,.36,1)', fill:'both' });
+  Som.encontro();
+
+  depois(2150, () => {
+    // o encontro: um clarão quente, o fio se recolhe e a moldura fecha as duas numa foto só
+    const clarao = cria('div', 'clarao', palco);
+    clarao.animate([{ opacity:0, transform:'scale(.3)' }, { opacity:1, transform:'scale(1)', offset:.25 }, { opacity:0, transform:'scale(2.6)' }],
+      { duration:1500, easing:'ease-out', fill:'forwards' });
+    foto.animate([{ transform:'scale(1)' }, { transform:'scale(1.035)' }, { transform:'scale(1)' }], { duration:700, easing:'ease-out' });
+    svg.animate([{ opacity:1 }, { opacity:0 }], { duration:1600, easing:'ease-in', fill:'forwards' });
+    fig.classList.add('emoldura');
+    // corações subindo da emenda entre as duas fotos
+    const r = foto.getBoundingClientRect();
+    for (let k = 0; k < 14; k++){
+      const c = cria('img', 'coracao', palco);
+      c.src = ICONES + (k % 3 ? 'Sparkles/3D/sparkles_3d.png' : 'Red%20heart/3D/red_heart_3d.png');
+      c.alt = '';
+      const x = r.left + sorteia(.1, .9) * r.width - 17, y = r.top + r.height / 2 - 17;
+      c.style.left = x + 'px';
+      c.style.top = y + 'px';
+      c.animate([
+        { transform:'translate(0,0) scale(.2)', opacity:0 },
+        { transform:`translate(${sorteia(-30, 30)}px, -40px) scale(1)`, opacity:1, offset:.2 },
+        { transform:`translate(${sorteia(-80, 80)}px, ${-sorteia(180, 340)}px) scale(.7) rotate(${sorteia(-30, 30)}deg)`, opacity:0 },
+      ], { duration:sorteia(2200, 3600), delay:sorteia(0, 900), easing:'cubic-bezier(.2,.7,.3,1)', fill:'both' });
+    }
+  });
+  // depois de unidas, a foto respira com um brilho quente
+  depois(3800, () => fig.animate([
+    { boxShadow:'0 24px 60px rgba(20,6,14,.5), 0 0 0 rgba(255,210,140,0)' },
+    { boxShadow:'0 24px 60px rgba(20,6,14,.5), 0 0 46px rgba(255,210,140,.55)' },
+  ], { duration:2800, direction:'alternate', iterations:Infinity, easing:'ease-in-out' }));
+}
+
+const EFEITOS = [efeito1, efeito2, efeito3, efeito4];
+
+function abreLembranca(i, f, legenda){
+  const o = $('lembranca');
+  timersLembranca.forEach(clearTimeout);
+  timersLembranca = [];
+  $('palco').innerHTML = '';
+  o.className = 'lembranca efeito-' + (i + 1);
+  o.hidden = false;
+  o.focus({ preventScroll:true });
+  Som.iniciar();
+  if (reduz){
+    // sem animação: só a foto, já emoldurada
+    $('palco').append(polaroid(f, legenda).fig);
+    return;
+  }
+  $('lembrancaFundo').animate([{ opacity:0 }, { opacity:1 }], { duration:600, easing:'ease-out', fill:'both' });
+  $('lembrancaX').animate([{ opacity:0, transform:'scale(.6)' }, { opacity:1, transform:'scale(1)' }],
+    { duration:400, delay:1400, easing:'cubic-bezier(.2,.9,.3,1.3)', fill:'both' });
+  EFEITOS[i]($('palco'), f, legenda);
+}
+
+function fechaLembranca(){
+  const o = $('lembranca');
+  if (o.hidden || o.dataset.fechando) return;
+  o.dataset.fechando = '1';
+  Som.fecha();
+  const termina = () => {
+    timersLembranca.forEach(clearTimeout);
+    timersLembranca = [];
+    o.hidden = true;
+    delete o.dataset.fechando;
+    $('palco').innerHTML = '';
+    $('lembre').focus({ preventScroll:true });
+  };
+  if (reduz) return termina();
+  o.animate([{ opacity:1, filter:'blur(0)' }, { opacity:0, filter:'blur(6px)' }], { duration:450, easing:'ease-in' }).onfinish = termina;
+}
+$('lembrancaX').addEventListener('click', fechaLembranca);
+$('lembrancaFundo').addEventListener('click', fechaLembranca);
+$('palco').addEventListener('click', (e) => { if (e.target === $('palco')) fechaLembranca(); });
+// Esc fecha a foto antes de qualquer janela (captura: roda antes do Esc das janelas)
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('lembranca').hidden){ e.stopImmediatePropagation(); fechaLembranca(); }
+}, true);
 
 function desenhaCartas(aberto){
   const ul = $('cartas');
@@ -1398,6 +1968,7 @@ function desenhaCartas(aberto){
         mostraOuAbre('trancada', b, 'erro');
         return;
       }
+      Som.iniciar();
       const texto = await textoDaCarta(i);
       if (texto === null){
         // o relógio do aparelho zerou antes do relógio do servidor
@@ -1405,8 +1976,10 @@ function desenhaCartas(aberto){
         mostraOuAbre('trancada', b, 'erro');
         return;
       }
+      lidas.add(i);
+      Piano.comeca();
       $('cartaTitulo').textContent = c.titulo;
-      $('cartaTexto').textContent = texto;
+      escreveCarta(texto, i);
       mostraOuAbre('carta', b, 'ding');
     });
     li.append(b);
@@ -1461,6 +2034,7 @@ function marcaCapa(id){
 }
 
 function escolheDisco(d){
+  Piano.abafa('vitrola', true);
   if (discoAtual === d.id){ tiraDisco(); return; }
 
   // a música começa já no toque: no celular o navegador só libera som logo depois de um toque
@@ -1496,6 +2070,7 @@ function escolheDisco(d){
 }
 
 function tiraDisco(){
+  Piano.abafa('vitrola', false);
   videoPendente = null;   // se o player ainda estava carregando, não deixa a música começar depois
   if (player && playerPronto) player.stopVideo();
   $('disco').classList.remove('on');
@@ -1515,12 +2090,17 @@ $('tirarDisco').addEventListener('click', tiraDisco);
    ============================================================ */
 const aoAbrir = {
   // o vídeo dos gatos só carrega quando a janela abre (deixa o site mais leve)
-  gatos(){ ligaIframe($('videoGatos')); },
+  gatos(){ ligaIframe($('videoGatos')); Piano.abafa('gatos', true); },
 };
 const aoFechar = {
   vitrola(){ if (discoAtual) tiraDisco(); },
   // fechar a janela para o vídeo
-  gatos(){ desligaIframe($('videoGatos')); $('chuva').innerHTML = ''; },
+  gatos(){ desligaIframe($('videoGatos')); $('chuva').innerHTML = ''; Piano.abafa('gatos', false); },
+  carta(){
+    timersCarta.forEach(clearTimeout);
+    // leu as quatro e fechou a última: o piano se despede devagar
+    if (lidas.size === CARTAS.length) Piano.termina();
+  },
 };
 
 /* ============================================================
