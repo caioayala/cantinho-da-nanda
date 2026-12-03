@@ -545,6 +545,9 @@ body.ligado .taskbar{animation:entraBarra .5s .15s cubic-bezier(.2,.8,.3,1) both
 .efeito-4 .lembranca-fundo{background:radial-gradient(circle at 50% 50%, rgba(120,70,40,.5), rgba(34,14,26,.9));}
 .palco{position:absolute; inset:0; display:grid; place-items:center; overflow:hidden;}
 .palco > *{grid-area:1 / 1;}
+/* luzes desfocadas flutuando no fundo, como bokeh de câmera */
+.bokeh{position:absolute; border-radius:50%; pointer-events:none; filter:blur(14px);}
+.polaroid{z-index:1;}
 .lembranca-x{
   position:absolute; top:max(14px, env(safe-area-inset-top)); right:14px; z-index:3;
   width:46px; height:46px; border-radius:50%; cursor:pointer;
@@ -585,8 +588,7 @@ body.ligado .taskbar{animation:entraBarra .5s .15s cubic-bezier(.2,.8,.3,1) both
   background:linear-gradient(#5a3047, #2c1222); box-shadow:inset 0 -6px 8px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.35);
 }
 .saida{overflow:hidden; margin-top:-11px; padding:0 34px 60px; margin-bottom:-60px;}
-.vela{position:absolute; inset:0; background:linear-gradient(160deg, #3a4048, #2a2d33); pointer-events:none;}
-.brilho{position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform:translateX(-130%);}
+.vela{position:absolute; inset:0; background:linear-gradient(160deg, #4a3d38, #2b2421); pointer-events:none;}
 
 /* 3: o tempo desacelera */
 .relogio-anel{position:relative; display:grid; place-items:center; pointer-events:none; z-index:1;}
@@ -594,6 +596,12 @@ body.ligado .taskbar{animation:entraBarra .5s .15s cubic-bezier(.2,.8,.3,1) both
 .relogio-anel circle{fill:none; stroke:rgba(255,240,220,.85); stroke-width:1.2; stroke-linecap:round;}
 .relogio-anel .marca{stroke:rgba(255,240,220,.6); stroke-width:1.2;}
 .relogio-anel .ponteiro{position:absolute; left:50%; bottom:50%; width:2px; height:40%; margin-left:-1px; background:#ffe9c7; border-radius:2px; transform-origin:50% 100%;}
+/* íris de borda macia: o raio da máscara é uma propriedade registrada, então dá pra animar */
+@property --raio{syntax:'<percentage>'; inherits:false; initial-value:0%;}
+.iris{
+  -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 calc(var(--raio) - 16%), transparent var(--raio));
+  mask-image:radial-gradient(circle at 50% 50%, #000 calc(var(--raio) - 16%), transparent var(--raio));
+}
 .poeira{position:absolute; border-radius:50%; background:#fff3dc; box-shadow:0 0 8px 2px rgba(255,230,190,.55); pointer-events:none;}
 
 /* 4: duas metades que se encontram */
@@ -604,7 +612,7 @@ body.ligado .taskbar{animation:entraBarra .5s .15s cubic-bezier(.2,.8,.3,1) both
 .emoldura .metade{box-shadow:none; transition:box-shadow .6s;}
 .fio-de-ouro{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0;}
 .fio-de-ouro path{fill:none; stroke:#ffd98a; stroke-width:2.5; stroke-linecap:round; filter:drop-shadow(0 0 6px rgba(255,210,120,.9));}
-.clarao{width:300px; height:300px; border-radius:50%; pointer-events:none; background:radial-gradient(circle, rgba(255,248,225,.95), rgba(255,210,140,.4) 40%, transparent 70%); z-index:3; opacity:0;}
+.clarao{position:absolute; left:50%; top:50%; translate:-50% -50%; width:min(140vw, 760px); height:min(140vw, 760px); border-radius:50%; pointer-events:none; background:radial-gradient(circle, rgba(255,248,225,.95), rgba(255,210,140,.4) 40%, transparent 70%); z-index:3; opacity:0;}
 .coracao{position:absolute; width:34px; height:34px; pointer-events:none; z-index:3;}
 
 @media (prefers-reduced-motion:reduce){
@@ -1725,15 +1733,17 @@ function efeito1(palco, f, legenda){
   const t = cria('img', 'tachinha', bal);
   t.src = ICONES + 'Round%20pushpin/3D/round_pushpin_3d.png';
   t.alt = '';
-  bal.append(polaroid(f, legenda).fig);
+  const { fig } = polaroid(f, legenda);
+  bal.append(fig);
   const camada = cria('div', 'confete', palco);
+  escreveLegenda(fig, 1500);
 
   queda.animate([{ transform:'translateY(-120vh)' }, { transform:'translateY(0)' }],
-    { duration:1000, easing:'cubic-bezier(.3,1.25,.5,1)', fill:'both' });
+    { duration:1150, easing:'cubic-bezier(.22,1.18,.4,1)', fill:'both' });
   // balanço amortecido, como uma rede que alguém empurrou
-  const angulos = [-26, 18, -12, 7.5, -4.5, 2.4, -1.2, 0];
-  bal.animate(angulos.map((a) => ({ transform:`rotate(${a}deg)`, easing:'ease-in-out' })),
-    { duration:3600, fill:'both' }).onfinish = () => {
+  const angulos = [-19, 13, -8.5, 5.5, -3.4, 2, -1, .4, 0];
+  bal.animate(angulos.map((a) => ({ transform:`rotate(${a}deg)`, easing:'cubic-bezier(.45,0,.55,1)' })),
+    { duration:4600, fill:'both' }).onfinish = () => {
     bal.animate([0, -1.8, 0, 1.8, 0].map((a) => ({ transform:`rotate(${a}deg)`, easing:'ease-in-out' })),
       { duration:6000, iterations:Infinity });
   };
@@ -1754,7 +1764,7 @@ function efeito2(palco, f, legenda){
   saida.append(fig);
   const img = foto.querySelector('img');
   const vela = cria('div', 'vela', foto);
-  const brilho = cria('div', 'brilho', foto);
+  escreveLegenda(fig, 5200);
   fig.style.transform = 'translateY(-104%)';
 
   fenda.animate([{ transform:'scaleX(.2)', opacity:0 }, { transform:'scaleX(1)', opacity:1 }],
@@ -1766,22 +1776,23 @@ function efeito2(palco, f, legenda){
     { duration:2400, delay:500, fill:'forwards' }).onfinish = () => {
     fenda.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(-30px) scaleX(.8)' }],
       { duration:700, easing:'ease-in', fill:'forwards' });
-    fig.animate([{ transform:'translateY(0)' }, { transform:'translateY(14px) rotate(-2.5deg)' }],
-      { duration:1100, easing:'cubic-bezier(.3,1.3,.5,1)', fill:'forwards' });
+    // solta da câmera e assenta, como se alguém pegasse a foto na mão
+    fig.animate([
+      { transform:'translateY(0) rotate(0deg) scale(1)' },
+      { transform:'translateY(4px) rotate(.6deg) scale(1.015)', offset:.35 },
+      { transform:'translateY(12px) rotate(-2deg) scale(1.03)' },
+    ], { duration:1600, easing:'cubic-bezier(.25,.8,.3,1)', fill:'forwards' });
   };
   // a imagem nasce cinza e lavada e vai ganhando cor, como a química da instantânea
   img.animate([
-    { filter:'sepia(.9) saturate(.1) contrast(.5) brightness(1.4) blur(6px)' },
-    { filter:'sepia(.55) saturate(.5) contrast(.8) brightness(1.15) blur(2px)', offset:.5 },
+    { filter:'sepia(.85) saturate(.15) contrast(.55) brightness(1.35) blur(7px)' },
+    { filter:'sepia(.6) saturate(.45) contrast(.75) brightness(1.2) blur(3px)', offset:.35 },
+    { filter:'sepia(.25) saturate(.85) contrast(.92) brightness(1.06) blur(.8px)', offset:.7 },
     { filter:'sepia(0) saturate(1) contrast(1) brightness(1) blur(0px)' },
-  ], { duration:7000, delay:1200, easing:'ease-out', fill:'both' });
+  ], { duration:7500, delay:1200, easing:'cubic-bezier(.3,.1,.3,1)', fill:'both' });
   vela.animate([{ opacity:1 }, { opacity:.85, offset:.2 }, { opacity:0 }],
     { duration:5200, delay:1000, easing:'ease-in-out', fill:'both' });
-  depois(7600, () => {
-    brilho.animate([{ transform:'translateX(-130%)' }, { transform:'translateX(130%)' }],
-      { duration:1400, easing:'ease-in-out', fill:'forwards' });
-    Som.ding();
-  });
+  depois(7800, () => { Som.nota(784, 0, 1.8, 'sine', .05); Som.nota(1175, .18, 1.6, 'sine', .035); });
 }
 
 function efeito3(palco, f, legenda){
@@ -1809,11 +1820,15 @@ function efeito3(palco, f, legenda){
   [0, .28, .58, .92, 1.32, 1.82, 2.45, 3.25, 4.3].forEach((q, k) => Som.tique(q, .055 - k * .004));
 
   // a foto se abre como uma íris a partir do centro, e o anel se desfaz
-  foto.style.clipPath = 'circle(0% at 50% 50%)';
+  const irisMacia = 'CSSPropertyRule' in window && CSS.supports('mask-image', 'radial-gradient(#000, transparent)');
+  if (irisMacia){ foto.classList.add('iris'); foto.style.setProperty('--raio', '0%'); }
+  else foto.style.clipPath = 'circle(0% at 50% 50%)';
   depois(1900, () => {
     anel.animate([{ opacity:1, transform:'scale(1)' }, { opacity:0, transform:'scale(2.4)' }],
       { duration:2600, easing:'cubic-bezier(.3,0,.2,1)', fill:'forwards' });
-    foto.animate([{ clipPath:'circle(0% at 50% 50%)' }, { clipPath:'circle(75% at 50% 50%)' }],
+    if (irisMacia) foto.animate([{ '--raio':'0%' }, { '--raio':'125%' }],
+      { duration:4200, easing:'cubic-bezier(.16,1,.3,1)', fill:'forwards' });
+    else foto.animate([{ clipPath:'circle(0% at 50% 50%)' }, { clipPath:'circle(75% at 50% 50%)' }],
       { duration:3800, easing:'cubic-bezier(.16,1,.3,1)', fill:'forwards' });
     img.animate([{ transform:'scale(1.25)' }, { transform:'scale(1)' }],
       { duration:16000, easing:'cubic-bezier(.2,.6,.3,1)', fill:'forwards' });
@@ -1877,7 +1892,8 @@ function efeito4(palco, f, legenda){
 
   depois(2150, () => {
     // o encontro: um clarão quente, o fio se recolhe e a moldura fecha as duas numa foto só
-    const clarao = cria('div', 'clarao', palco);
+    const clarao = cria('div', 'clarao');
+    palco.insertBefore(clarao, fig);   // o clarão fica atrás da foto, como um halo
     clarao.animate([{ opacity:0, transform:'scale(.3)' }, { opacity:1, transform:'scale(1)', offset:.25 }, { opacity:0, transform:'scale(2.6)' }],
       { duration:1500, easing:'ease-out', fill:'forwards' });
     foto.animate([{ transform:'scale(1)' }, { transform:'scale(1.035)' }, { transform:'scale(1)' }], { duration:700, easing:'ease-out' });
@@ -1886,10 +1902,13 @@ function efeito4(palco, f, legenda){
     // corações subindo da emenda entre as duas fotos
     const r = foto.getBoundingClientRect();
     for (let k = 0; k < 14; k++){
-      const c = cria('img', 'coracao', palco);
+      const c = cria('img', 'coracao');
+      palco.insertBefore(c, fig);      // sobem por trás da moldura, sem cobrir os rostos
       c.src = ICONES + (k % 3 ? 'Sparkles/3D/sparkles_3d.png' : 'Red%20heart/3D/red_heart_3d.png');
       c.alt = '';
-      const x = r.left + sorteia(.1, .9) * r.width - 17, y = r.top + r.height / 2 - 17;
+      const lado = k % 2 ? 1 : -1;
+      const x = (lado < 0 ? r.left - sorteia(20, 60) : r.right + sorteia(-14, 26)) - 17;
+      const y = r.top + sorteia(.25, .85) * r.height - 17;
       c.style.left = x + 'px';
       c.style.top = y + 'px';
       c.animate([
@@ -1904,6 +1923,41 @@ function efeito4(palco, f, legenda){
     { boxShadow:'0 24px 60px rgba(20,6,14,.5), 0 0 0 rgba(255,210,140,0)' },
     { boxShadow:'0 24px 60px rgba(20,6,14,.5), 0 0 46px rgba(255,210,140,.55)' },
   ], { duration:2800, direction:'alternate', iterations:Infinity, easing:'ease-in-out' }));
+}
+
+// a legenda da polaroid aparece como se fosse escrita a caneta
+function escreveLegenda(fig, atraso){
+  fig.querySelector('figcaption').animate([
+    { clipPath:'inset(-20% 100% -20% 0)', opacity:0, filter:'blur(3px)' },
+    { opacity:1, filter:'blur(0)', offset:.4 },
+    { clipPath:'inset(-20% -5% -20% 0)', opacity:1, filter:'blur(0)' },
+  ], { duration:1400, delay:atraso, easing:'cubic-bezier(.4,.1,.3,1)', fill:'both' });
+}
+
+const CORES_BOKEH = [
+  ['rgba(255,190,220,.5)', 'rgba(255,230,170,.42)', 'rgba(190,240,225,.36)'],
+  ['rgba(255,214,170,.42)', 'rgba(255,190,215,.38)', 'rgba(255,245,225,.3)'],
+  null,
+  ['rgba(255,214,140,.5)', 'rgba(255,180,150,.4)', 'rgba(255,240,200,.36)'],
+];
+function bokeh(palco, i){
+  const cores = CORES_BOKEH[i];
+  if (!cores) return;
+  for (let k = 0; k < 9; k++){
+    const b = cria('span', 'bokeh');
+    palco.prepend(b);
+    const s = sorteia(70, 200);
+    b.style.width = b.style.height = s + 'px';
+    b.style.left = sorteia(-10, 90) + '%';
+    b.style.top = sorteia(-5, 90) + '%';
+    b.style.background = `radial-gradient(circle, ${cores[k % cores.length]}, transparent 68%)`;
+    b.animate([
+      { opacity:0, transform:'translate(0,0) scale(.8)' },
+      { opacity:1, offset:.25 },
+      { opacity:.8, offset:.75 },
+      { opacity:0, transform:`translate(${sorteia(-60, 60)}px, ${sorteia(-90, -20)}px) scale(1.1)` },
+    ], { duration:sorteia(9000, 15000), delay:sorteia(0, 2500), iterations:Infinity, easing:'ease-in-out' });
+  }
 }
 
 const EFEITOS = [efeito1, efeito2, efeito3, efeito4];
@@ -1926,6 +1980,7 @@ function abreLembranca(i, f, legenda){
   $('lembrancaX').animate([{ opacity:0, transform:'scale(.6)' }, { opacity:1, transform:'scale(1)' }],
     { duration:400, delay:1400, easing:'cubic-bezier(.2,.9,.3,1.3)', fill:'both' });
   EFEITOS[i]($('palco'), f, legenda);
+  bokeh($('palco'), i);
 }
 
 function fechaLembranca(){
